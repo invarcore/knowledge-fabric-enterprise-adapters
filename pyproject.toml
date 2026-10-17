@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 authors = [
-  { name = "sagarv48" }
+  { name = "Invarcore Contributors" }
 ]
 keywords = ["mcp", "knowledge-fabric", "adapters", "rag", "retrieval", "enterprise"]
 classifiers = [

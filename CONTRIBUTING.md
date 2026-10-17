@@ -12,7 +12,7 @@ Thank you for contributing to Enterprise Adapters! We welcome contributions to s
 
 ### 2. Setup Virtual Environment
 ```bash
-git clone https://github.com/sagarv48/knowledge-fabric-enterprise-adapters.git
+git clone https://github.com/invarcore/knowledge-fabric-enterprise-adapters.git
 cd knowledge-fabric-enterprise-adapters
 
 python3 -m venv .venv

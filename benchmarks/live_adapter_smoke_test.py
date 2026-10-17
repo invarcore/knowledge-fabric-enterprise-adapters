@@ -245,7 +245,7 @@ def call_openrouter(
         headers={
             "Authorization": f"Bearer {resolved_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/sagarv48/knowledge-fabric-enterprise-adapters",
+            "HTTP-Referer": "https://github.com/invarcore/knowledge-fabric-enterprise-adapters",
             "X-Title": "Knowledge Fabric Enterprise Adapters Smoke Test",
         },
         method="POST",
