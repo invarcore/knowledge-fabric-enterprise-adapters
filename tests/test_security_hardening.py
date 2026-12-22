@@ -82,9 +82,18 @@ def test_adapter_approval_signature_verification() -> None:
     reviewer = "incident_commander@corp.com"
     timestamp = "2026-09-06T15:30:00Z"
 
-    # Compute valid signature
-    canonical = f"{approval_id}|{plan_id}|step_apply_firewall,step_notify_lead|{decision}|{reviewer}|{timestamp}"
-    valid_sig = hmac.new(secret.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+    # Compute valid v2 length-prefixed signature
+    from enterprise_adapters.approvals import canonical_approval_payload
+
+    canonical = canonical_approval_payload(
+        approval_id=approval_id,
+        plan_id=plan_id,
+        step_ids=step_ids,
+        decision=decision,
+        reviewer=reviewer,
+        timestamp=timestamp,
+    )
+    valid_sig = hmac.new(secret.encode("utf-8"), canonical, hashlib.sha256).hexdigest()
 
     # 1. Valid signature passes
     assert verify_approval_signature(

@@ -44,6 +44,11 @@ def _stable_id(prefix: str, seed: str) -> str:
     return f"{prefix}_{sha1(seed.encode('utf-8')).hexdigest()[:12]}"
 
 
+def _lp(value: str) -> str:
+    encoded = value.encode("utf-8")
+    return f"{len(encoded)}:{value}"
+
+
 def canonical_approval_payload(
     *,
     approval_id: str,
@@ -53,10 +58,17 @@ def canonical_approval_payload(
     reviewer: str,
     timestamp: str,
 ) -> bytes:
-    """Create deterministic canonical byte string representing an approval decision."""
-    sorted_steps = ",".join(sorted(step_ids))
-    canonical_str = f"{approval_id}|{plan_id}|{sorted_steps}|{decision.strip().lower()}|{reviewer.strip()}|{timestamp.strip()}"
-    return canonical_str.encode("utf-8")
+    """Create a collision-free length-prefixed canonical byte string (v2) for an approval decision."""
+    sorted_steps = "|".join(_lp(s) for s in sorted(step_ids))
+    fields = (
+        _lp(approval_id),
+        _lp(plan_id),
+        _lp(sorted_steps),
+        _lp(decision.strip().lower()),
+        _lp(reviewer.strip()),
+        _lp(timestamp.strip()),
+    )
+    return "|".join(fields).encode("utf-8")
 
 
 def compute_approval_signature(
@@ -74,7 +86,11 @@ def compute_approval_signature(
     import hmac
     import os
 
-    key = secret_key or os.environ.get("FABRIC_SIGNING_KEY", "fabric-insecure-dev-hmac-key-change-in-production")
+    key = secret_key or os.environ.get("FABRIC_SIGNING_KEY", "")
+    if not key:
+        raise ValueError(
+            "FABRIC_SIGNING_KEY environment variable or explicit secret_key is required."
+        )
     payload = canonical_approval_payload(
         approval_id=approval_id,
         plan_id=plan_id,

@@ -164,10 +164,35 @@ def verify_approval_signature(
           FABRIC_APPROVAL_ENFORCEMENT=permissive.
     """
     mode = (enforcement_mode or os.environ.get("FABRIC_APPROVAL_ENFORCEMENT", "enforce")).lower().strip()
-    key = secret_key or os.environ.get("FABRIC_SIGNING_KEY", "fabric-insecure-dev-hmac-key-change-in-production")
-    sorted_steps = ",".join(sorted(step_ids))
-    canonical = f"{approval_id}|{plan_id}|{sorted_steps}|{decision.strip().lower()}|{reviewer.strip()}|{timestamp.strip()}"
-    expected = hmac.new(key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+    key = secret_key or os.environ.get("FABRIC_SIGNING_KEY", "")
+    if not key:
+        if mode in ("permissive", "audit_only", "disabled"):
+            logger.warning(
+                "FABRIC_SIGNING_KEY is not set for %s (running in %s mode; bypassing block)",
+                approval_id,
+                mode,
+            )
+            return True
+        raise ValueError(
+            "FABRIC_SIGNING_KEY environment variable or explicit secret_key is required."
+        )
+
+    def _lp(value: str) -> str:
+        encoded = value.encode("utf-8")
+        return f"{len(encoded)}:{value}"
+
+    sorted_steps = "|".join(_lp(s) for s in sorted(step_ids))
+    canonical = "|".join(
+        (
+            _lp(approval_id),
+            _lp(plan_id),
+            _lp(sorted_steps),
+            _lp(decision.strip().lower()),
+            _lp(reviewer.strip()),
+            _lp(timestamp.strip()),
+        )
+    ).encode("utf-8")
+    expected = hmac.new(key.encode("utf-8"), canonical, hashlib.sha256).hexdigest()
 
     is_match = bool(signature and isinstance(signature, str) and hmac.compare_digest(expected, signature))
 

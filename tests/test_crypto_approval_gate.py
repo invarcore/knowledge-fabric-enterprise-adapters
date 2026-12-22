@@ -25,7 +25,8 @@ def test_readonly_action_requires_no_signature() -> None:
     assert receipt["approval_id"] == "appr_read_1"
 
 
-def test_write_action_with_valid_signature_succeeds() -> None:
+def test_write_action_with_valid_signature_succeeds(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FABRIC_SIGNING_KEY", "test-crypto-gate-signing-key")
     adapter = ApprovedRuntimeActionAdapter()
     approval_id = "appr_write_101"
     plan_id = "plan_infra_1"
@@ -64,7 +65,8 @@ def test_write_action_with_valid_signature_succeeds() -> None:
     assert len(events) == 1
 
 
-def test_write_action_with_nested_approval_token_succeeds() -> None:
+def test_write_action_with_nested_approval_token_succeeds(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FABRIC_SIGNING_KEY", "test-crypto-gate-signing-key")
     adapter = ApprovedRuntimeActionAdapter()
     approval_id = "appr_token_202"
     plan_id = "plan_infra_2"
@@ -102,7 +104,8 @@ def test_write_action_with_nested_approval_token_succeeds() -> None:
     assert receipt["status"] == "executed"
 
 
-def test_write_action_with_tampered_signature_fails() -> None:
+def test_write_action_with_tampered_signature_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FABRIC_SIGNING_KEY", "test-crypto-gate-signing-key")
     adapter = ApprovedRuntimeActionAdapter()
     action = {
         "action_name": "delete_table",

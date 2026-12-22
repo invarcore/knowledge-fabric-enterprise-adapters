@@ -29,6 +29,7 @@ def _approved_action(**kwargs) -> dict:
     decision = "approved"
     reviewer = "oncall-lead@company.com"
     timestamp = "2026-09-13T12:00:00Z"
+    test_secret = "test-github-issue-adapter-signing-key"
     sig = compute_approval_signature(
         approval_id=approval_id,
         plan_id=plan_id,
@@ -36,6 +37,7 @@ def _approved_action(**kwargs) -> dict:
         decision=decision,
         reviewer=reviewer,
         timestamp=timestamp,
+        secret_key=test_secret,
     )
     base = {
         "action_name": "create_github_issue",
@@ -47,6 +49,7 @@ def _approved_action(**kwargs) -> dict:
         "reviewer": reviewer,
         "timestamp": timestamp,
         "signature": sig,
+        "secret_key": test_secret,
         "policy_decision": _allow(),
         "payload": {
             "title": "K8s pod restart loop detected",
